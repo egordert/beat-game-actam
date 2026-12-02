@@ -1,0 +1,13 @@
+#grid {
+    display: grid;
+    grid-template-columns: repeat(16, 40px);
+    gap: 4px;
+    width: max-content;
+    margin: 0 auto;
+}
+
+.cell {
+    height: 40px;
+    border: 2px solid #999
+
+}
