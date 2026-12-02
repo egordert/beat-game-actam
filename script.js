@@ -25,7 +25,15 @@ function render() {
 // CONTROLLER
 function clickCell(i) {
     pattern.toggle(i)
+    if (pattern.steps[i]) {
+        startAudio()
+        playSound(snare, ctx.currentTime)
+    }
     render()
+}
+
+document.getElementById("play").onclick = function () {
+    playPattern(pattern)
 }
 
 render()
