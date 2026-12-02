@@ -11,3 +11,12 @@
     border: 2px solid #999
 
 }
+
+.cell {
+    cursor: pointer;
+}
+
+.on {
+    background-color: black;
+
+}
