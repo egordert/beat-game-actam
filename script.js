@@ -25,6 +25,7 @@ function render() {
 // CONTROLLER
 function clickCell(i) {
     pattern.toggle(i)
+    savePattern()
     if (pattern.steps[i]) {
         startAudio()
         playSound(snare, ctx.currentTime)
@@ -37,3 +38,32 @@ document.getElementById("play").onclick = function () {
 }
 
 render()
+
+// Data Base
+
+const DB_URL = "https://beat-game-actam-default-rtdb.europe-west1.firebasedatabase.app"
+
+function savePattern() {
+    fetch(DB_URL + "/test/pattern.json", {
+        method: "PUT",
+        body: JSON.stringify(pattern.text())
+    })
+}
+
+function loadPattern() {
+    fetch(DB_URL + "/test/pattern.json")
+    .then(answer => answer.json())
+    .then(text => {
+        if (text !== null) {
+            pattern = new Pattern(text)
+            render()
+        }
+    })
+}
+
+loadPattern()
+
+let link = new EventSource(DB_URL + "/test/pattern.json")
+link.addEventListener("put", loadPattern)
+
+
