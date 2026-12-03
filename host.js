@@ -1,6 +1,8 @@
 // MODEL
 let code = null
 let players = {}
+let round = 0
+let rhythm = null
 
 // VIEW
 function render() {
@@ -18,6 +20,12 @@ function render() {
         item.textContent = players[id].name
         list.appendChild(item)
     }
+
+    if (round === 0) {
+        document.getElementById("roundInfo").textContent = ""
+    } else {
+        document.getElementById("roundInfo").textContent = "Round " + round + ": " + rhythm
+    }
 }
 
 
@@ -32,6 +40,14 @@ document.getElementById("create").onclick = function () {
         render ()
     })
 
+    render()
+}
+
+
+document.getElementById("start").onclick = function () {
+    round = round + 1
+    rhythm = Pattern.random(5).text()
+    dbUpdate("games/" + code, { state:"playing", round: round, rhythm: rhythm})
     render()
 }
 

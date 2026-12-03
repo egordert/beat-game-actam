@@ -4,14 +4,57 @@ let myId = null
 let myName = ""
 let error = ""
 
+let state = "lobby"
+let round = 0
+let rhythm = null
+let mine = new Pattern("................")
+let listensLeft = 2
+
 //VIEw
+let grid = document.getElementById("grid")
+let cells = []
+
+for (let i = 0; i < 16; i++) {
+    let cell = document.createElement("div")
+    cell.classList.add("cell")
+    cell.onclick = function () {
+        clickCell(i)
+    }
+    grid.appendChild(cell)
+    cells.push(cell)
+}
+
 function render() {
     let joined = (myId !== null)
     document.getElementById("join").hidden = joined
-    document.getElementById("waiting").hidden = !joined
+    document.getElementById("waiting").hidden = !joined || state === "playing"
+    document.getElementById("playing").hidden = !joined || state !== "playing"
+
     document.getElementById("hello").textContent = "Hi " + myName + "! Welcome to the game " + code + "."
     document.getElementById("error").textContent = error
+
+    document.getElementById("roundTitle").textContent = "Round " + round
+    document.getElementById("listen").textContent = "Listen (" + listensLeft + ")"
+    document.getElementById("listen").disabled = (listensLeft === 0)
+
+    for (let i = 0; i < 16; i++) {
+        cells[i].classList.toggle("on", mine.steps[i])
+    }
 }
+
+// called every time smth changes in our game in the database
+function gameChanged(game) {
+    if (game === null) return
+    if (game.round && game.round !== round) {
+        round = game.round
+        rhythm = new Pattern(game.rhythm)
+        mine = new Pattern("................")
+        listensLeft = 2
+    }
+    state = game.state
+    render()
+}
+
 
 
 // CONTROLLER
@@ -35,12 +78,31 @@ document.getElementById("joinButton").onclick = function () {
             myName = typedName
             myId = "p" + Math.floor(Math.random() * 1000000)
             dbWrite("games/" + code + "/players/" + myId, {name: myName, score: 0})
+            dbListen("games/" + code, gameChanged)
             error = ""
         }
         render()
     })
+}
 
-    
+function clickCell(i) {
+    mine.toggle(i)
+    if (mine.steps[i]) {
+        startAudio()
+        playSound(snare, ctx.currentTime)
+    }
+    render()
+}
+
+document.getElementById("listen").onclick = function () {
+    if (listensLeft === 0) return
+    listensLeft = listensLeft - 1
+    playPattern(rhythm)
+    render()
+}
+
+document.getElementById("playMine").onclick = function () {
+    playPattern(mine)
 }
 
 render()

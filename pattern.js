@@ -19,4 +19,19 @@ class Pattern {
     toggle(i) {
         this.steps[i] = !this.steps[i]
     }
+
+    // random rhythm with a number of hits
+    static random(hits) {
+        let p = new Pattern("................")
+        p.steps[0] = true
+        let count = 1
+        while (count < hits) {
+            let i = Math.floor(Math.random() * 16)
+            if (!p.steps[i]) {
+                p.steps[i] = true
+                count++
+            }
+        }
+        return p
+    }
 }

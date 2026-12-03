@@ -20,5 +20,17 @@ function dbListen(path, callback) {
     link.addEventListener("put", function () {
         dbRead(path).then(callback)
     })
+    link.addEventListener("patch", function () {
+        dbRead(path).then(callback)
+    })
     return link
 }
+
+// change several values at once,the others stay as they are
+function dbUpdate(path, values) {
+    return fetch(DB_URL + "/" + path + ".json", {
+        method: "PATCH",
+        body: JSON.stringify(values)
+    })
+}
+
