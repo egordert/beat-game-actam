@@ -9,6 +9,8 @@ let round = 0
 let rhythm = null
 let mine = new Pattern("................")
 let listensLeft = 2
+let submitted = false
+let roundStart = 0
 
 //VIEw
 let grid = document.getElementById("grid")
@@ -37,6 +39,9 @@ function render() {
     document.getElementById("listen").textContent = "Listen (" + listensLeft + ")"
     document.getElementById("listen").disabled = (listensLeft === 0)
 
+    document.getElementById("submit").hidden = submitted
+    document.getElementById("sent").hidden = !submitted
+
     for (let i = 0; i < 16; i++) {
         cells[i].classList.toggle("on", mine.steps[i])
     }
@@ -50,6 +55,8 @@ function gameChanged(game) {
         rhythm = new Pattern(game.rhythm)
         mine = new Pattern("................")
         listensLeft = 2
+        submitted = false
+        roundStart = Date.now()
     }
     state = game.state
     render()
@@ -86,6 +93,7 @@ document.getElementById("joinButton").onclick = function () {
 }
 
 function clickCell(i) {
+    if (submitted) return
     mine.toggle(i)
     if (mine.steps[i]) {
         startAudio()
@@ -103,6 +111,19 @@ document.getElementById("listen").onclick = function () {
 
 document.getElementById("playMine").onclick = function () {
     playPattern(mine)
+}
+
+document.getElementById("submit").onclick = function () {
+    if (submitted) return
+    submitted = true
+    let seconds = (Date.now() - roundStart) / 1000
+    let answer = {
+        pattern: mine.text(),
+        time: Math.round(seconds * 10) / 10,
+        listens: 2 - listensLeft
+    }
+    dbWrite("games/" + code + "/answers/" + round + "/" + myId, answer)
+    render()
 }
 
 render()
