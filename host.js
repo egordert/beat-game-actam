@@ -1,9 +1,11 @@
 // MODEL
 let code = null
+let state = "lobby"
 let players = {}
 let round = 0
 let rhythm = null
 let answers = {}
+let roundPoints = {}
 
 // VIEW
 function render() {
@@ -14,23 +16,36 @@ function render() {
     let current = answers[round] || {}
 
     let ids = Object.keys(players)
+    ids.sort(function (a, b) {
+        return players[b].score - players[a].score
+    })
     document.getElementById("count").textContent = "Players: " + ids.length
 
     let list = document.getElementById("players")
     list.innerHTML = ""
     for (let id of ids) {
         let item = document.createElement("li")
-        item.textContent = players[id].name
-        if (current[id]) item.textContent += " ✓"
+        let text = players[id].name
+        if (state === "playing" && current[id]) text += " ✓"
+        if (state === "results") text += " - " + players[id].score + " (+" + roundPoints[id] + ")"
+        item.textContent = text
         list.appendChild(item)
     }
 
-    if (round === 0) {
-        document.getElementById("roundInfo").textContent = ""
+    let info = document.getElementById("roundInfo")
+    if (state === "playing") {
+        info.textContent = "Round " + round + " - answers: " + Object.keys(current).length + " of " + ids.length
+    } else if (state === "results") {
+        info.textContent = "Round " + round + " - the rhythm was: " + rhythm
     } else {
-        let n = Object.keys(current).length
-        document.getElementById("roundInfo").textContent = "Round " + round + ": " + rhythm + " - answers: " + n + " of " + ids.length
+        info.textContent = ""
     }
+
+    document.getElementById("start").hidden = (state === "playing")
+    document.getElementById("results").hidden = (state !== "playing")
+    if (round === 0) document.getElementById("start").textContent = "Start Round"
+    else document.getElementById("start").textContent = "Next round"
+
 }
 
 
@@ -58,8 +73,31 @@ document.getElementById("create").onclick = function () {
 document.getElementById("start").onclick = function () {
     round = round + 1
     rhythm = Pattern.random(5).text()
-    dbUpdate("games/" + code, { state:"playing", round: round, rhythm: rhythm})
+    state = "playing"
+    dbUpdate("games/" + code, { state: "playing", round: round, rhythm: rhythm})
     render()
+}
+
+document.getElementById("results").onclick = function () {
+    let original = new Pattern(rhythm)
+    let current = answers[round] || {}
+    let update = { state: "results" }
+    roundPoints = {}
+
+    for (let id of Object.keys(players)) {
+        let points = 0
+        if (current[id]) {
+            points = score(original, new Pattern(current[id].pattern))
+        }
+        roundPoints[id] = points
+        update["players/" + id + "/score"] = players[id].score + points
+        update["points/" + round + "/" + id] = points
+    }
+
+    dbUpdate("games/" + code, update)
+    state = "results"
+    render()
+
 }
 
 render()

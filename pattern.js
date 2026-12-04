@@ -35,3 +35,17 @@ class Pattern {
         return p
     }
 }
+
+function score(original, answer) {
+        let total = 0
+        let correct = 0
+        let extra = 0
+        for (let i = 0; i < 16; i++) {
+            if (original.steps[i]) total++
+            if (original.steps[i] && answer.steps[i]) correct++
+            if (!original.steps[i] && answer.steps[i]) extra++
+        }
+        let accuracy = (correct - extra) / total
+        if (accuracy < 0) accuracy = 0
+        return Math.round(1000 * accuracy)
+    }
