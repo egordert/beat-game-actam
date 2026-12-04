@@ -6,6 +6,7 @@ let error = ""
 
 let state = "lobby"
 let round = 0
+let totalRounds = 0       // NEW: how many rounds in this game
 let rhythm = null
 let mine = new Pattern("................")
 let listensLeft = 2
@@ -13,6 +14,8 @@ let submitted = false
 let roundStart = 0
 let myPoints = 0          // my points in this round
 let myScore = 0           // my total score
+let place = 0             // NEW: my place in the leaderboard (1 = first)
+let playersCount = 0      // NEW: how many players
 
 // VIEW
 let grid = document.getElementById("grid")
@@ -33,17 +36,20 @@ function render() {
   let inRound = (state === "playing" || state === "results")
   let playing = (state === "playing")
   let results = (state === "results")
+  let ended = (state === "end")                                   // NEW
 
   document.getElementById("join").hidden = joined
-  document.getElementById("waiting").hidden = !joined || inRound
+  document.getElementById("waiting").hidden = !joined || inRound || ended     // NEW: "|| ended"
   document.getElementById("playing").hidden = !joined || !inRound
+  document.getElementById("end").hidden = !joined || !ended                   // NEW
 
   document.getElementById("hello").textContent = "Hi " + myName + "! Welcome to the game " + code + "."
   document.getElementById("error").textContent = error
 
   // the title and the buttons depend on the state
-  if (results) document.getElementById("roundTitle").textContent = "Round " + round + " results"
-  else document.getElementById("roundTitle").textContent = "Round " + round
+  let title = "Round " + round + " of " + totalRounds             // NEW: "of totalRounds"
+  if (results) title += " results"
+  document.getElementById("roundTitle").textContent = title
 
   document.getElementById("listen").hidden = !playing
   document.getElementById("playMine").hidden = !playing
@@ -62,14 +68,21 @@ function render() {
     document.getElementById("resultText").textContent = "You didn't send an answer this round. Total: " + myScore
   }
 
+  // NEW: the final screen
+  if (place === 1) {
+    document.getElementById("finalText").textContent = "You won with " + myScore + " points!"
+  } else {
+    document.getElementById("finalText").textContent = "You are number " + place + " of " + playersCount + " with " + myScore + " points."
+  }
+
   // in the results every cell is correct, extra or missed
   for (let i = 0; i < 16; i++) {
     let cell = cells[i]
-    cell.classList.remove("on", "extra", "missed", "correct")    // NEW: green border (also remove "correct")
+    cell.classList.remove("on", "extra", "missed", "correct")
     if (results) {
       if (mine.steps[i] && rhythm.steps[i]) {
         cell.classList.add("on")
-        cell.classList.add("correct")                            // NEW: green border
+        cell.classList.add("correct")
       }
       else if (mine.steps[i]) cell.classList.add("extra")
       else if (rhythm.steps[i]) cell.classList.add("missed")
@@ -82,6 +95,7 @@ function render() {
 // called every time something changes in our game in the database
 function gameChanged(game) {
   if (game === null) return
+  if (game.totalRounds) totalRounds = game.totalRounds            // NEW
   if (game.round && game.round !== round) {
     round = game.round
     rhythm = new Pattern(game.rhythm)
@@ -100,6 +114,16 @@ function gameChanged(game) {
   myPoints = 0
   if (game.points && game.points[round] && game.points[round][myId] !== undefined) {
     myPoints = game.points[round][myId]
+  }
+
+  // NEW: my place: sort all players by score and find myself
+  if (game.players) {
+    let ids = Object.keys(game.players)
+    ids.sort(function (a, b) {
+      return game.players[b].score - game.players[a].score
+    })
+    place = ids.indexOf(myId) + 1
+    playersCount = ids.length
   }
 
   render()
@@ -134,7 +158,7 @@ document.getElementById("joinButton").onclick = function () {
 }
 
 function clickCell(i) {
-  if (submitted || state !== "playing") return      // no changes after Submit or in the results
+  if (submitted || state !== "playing") return
   mine.toggle(i)
   if (mine.steps[i]) {
     startAudio()
