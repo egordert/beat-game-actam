@@ -8,7 +8,8 @@
 
 .cell {
     height: 40px;
-    border: 2px solid #999
+    border: 2px solid #999;
+    box-sizing: border-box;
 
 }
 
@@ -25,4 +26,16 @@
     font-size: 64px;
     font-weight: bold;
     letter-spacing: 8px;
+}
+
+.extra {
+    background-color: #e53935;
+}
+
+.correct {
+    border: 3px solid #43a047;
+}
+
+.missed {
+    border: 3px dashed #e53935;
 }
