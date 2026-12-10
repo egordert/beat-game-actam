@@ -1,20 +1,21 @@
 #grid {
     display: grid;
-    grid-template-columns: repeat(16, 40px);
+    grid-template-columns: repeat(16, 40fr);
     gap: 4px;
-    width: max-content;
+    width: 700px;
     margin: 0 auto;
 }
 
 .cell {
-    height: 40px;
+    aspect-ratio: 1;
     border: 2px solid #999;
     box-sizing: border-box;
+    cursor: pointer;
 
 }
 
-.cell {
-    cursor: pointer;
+.beat {
+    background-color: #e6e6e6;
 }
 
 .on {
@@ -38,4 +39,10 @@
 
 .missed {
     border: 3px dashed #e53935;
+}
+
+@media (max-width: 600px) {
+    #grid {
+        grid-template-columns: repeat(8, 1fr);
+    }
 }
