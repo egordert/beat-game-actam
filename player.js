@@ -24,6 +24,7 @@ let cells = []
 for (let i = 0; i < 16; i++) {
   let cell = document.createElement("div")
   cell.classList.add("cell")
+  if (i % 4 === 0) cell.classList.add("beat")
   cell.onclick = function () {
     clickCell(i)
   }

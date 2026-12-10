@@ -1,8 +1,8 @@
 #grid {
     display: grid;
-    grid-template-columns: repeat(16, 40fr);
+    grid-template-columns: repeat(16, 1fr);
     gap: 4px;
-    width: 700px;
+    max-width: 700px;
     margin: 0 auto;
 }
 
